@@ -21,12 +21,9 @@ VrmLib.Model ReadModel(string path)
 ## This is possible on a thread
 
 ```cs
-async Task<VrmLib.Model> ReadModelAsync(string path)
-{
-    return Task.Run(()=>{
-        return ReadModel(path);
-    });
-}
+return Task.Run(()=>{
+    return ReadModel(path);
+});
 ```
 
 # Model to GameObject
