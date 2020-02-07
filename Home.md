@@ -1,4 +1,5 @@
-Welcome to the UniVRM_1_0 wiki!
+* 0.X系であった機能が無くなっている場合はissueで報告して頂けると助かります
+* このリポジトリではVRM1.0のEditor&Runtime用のCoreライブラリだけが入る予定です、その他のUtilityに関しては別のリポジトリで管理するようにします
 
 ## 構成
 
