@@ -2,7 +2,6 @@
 using System;
 using System.IO;
 using UnityEngine;
-using VrmLib;
 ```
 
 # VRM to Model
