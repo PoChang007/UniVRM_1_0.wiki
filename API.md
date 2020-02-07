@@ -42,8 +42,13 @@ This requires a ScriptThread.
             VrmLib.ModelExtensionsForCoordinates.ConvertCoordinate(model, VrmLib.Coordinates.Unity);
 
             var importer = new UniVRM10.RuntimeUnityBuilder();
+
+            // GLTF: create unity assets(texture, material, mesh, GameObject etc...)
             var assets = importer.ToUnityAsset(model);
+
+            // VRM: build vrm component(blendshape, lookat, springbone etc...)
             UniVRM10.ComponentBuilder.Build10(model, importer, assets);
+
             return assets.Root;
         }
 ```
