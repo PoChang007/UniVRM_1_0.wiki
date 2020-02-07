@@ -1,21 +1,27 @@
+```cs
+using System;
+using System.IO;
+using UnityEngine;
+using VrmLib;
+```
+
 # VRM to Model
 
 ```cs
-VrmLib.Model ReadModel(string path)
-{
-    var fi = new FileInfo(path);
-    var bytes = File.ReadAllBytes(path);
+        VrmLib.Model ReadModel(string path)
+        {
+            var bytes = File.ReadAllBytes(path);
 
-    if (!Glb.TryParse(bytes, out Glb glb, out Exception ex))
-    {
-        Debug.Error($"fail to Glb.TryParse: {path} => {ex}");
-        return null;
-    }
+            if (!VrmLib.Glb.TryParse(bytes, out VrmLib.Glb glb, out Exception ex))
+            {
+                Debug.LogError($"fail to Glb.TryParse: {path} => {ex}");
+                return null;
+            }
 
-    var storage = new Vrm10.Vrm10Storage(fi, glb.Json.Bytes, glb.Binary.Bytes);
-    var model = ModelLoader.Load(storage);
-    return model;
-}
+            var storage = new Vrm10.Vrm10Storage(glb.Json.Bytes, glb.Binary.Bytes);
+            var model = VrmLib.ModelLoader.Load(storage, path);
+            return model;
+        }
 ```
 
 ## This is possible on a thread
@@ -31,16 +37,16 @@ return Task.Run(()=>{
 This requires a ScriptThread.
 
 ```cs
-UnityEngine.GameObject BuildGameObject(VrmLib.Model model)
-{
-    // convert Coordinate from Gltf to Unity
-    model.ConvertCoordinate(VrmLib.Coordinates.Unity);
+        GameObject BuildGameObject(VrmLib.Model model)
+        {
+            // convert Coordinate from Gltf to Unity
+            VrmLib.ModelExtensionsForCoordinates.ConvertCoordinate(model, VrmLib.Coordinates.Unity);
 
-    var impoter = new UniVRM10.RuntimeUnityBuilder();
-    var assets = impoter.ToUnityAsset(model);
-    var go = UniVRM10.ComponentBuilder.Build10(model, impoter, assets)
-    return go;
-}
+            var importer = new UniVRM10.RuntimeUnityBuilder();
+            var assets = importer.ToUnityAsset(model);
+            UniVRM10.ComponentBuilder.Build10(model, importer, assets);
+            return assets.Root;
+        }
 ```
 
 ## フレームレートが落ちないようにする(TODO)
@@ -50,19 +56,22 @@ UnityEngine.GameObject BuildGameObject(VrmLib.Model model)
 # GameObject to Model
 
 ```cs
-VrmLib.Model ConvertGameObject(UnityEngine.GameObject target)
-{
-   var exporter = new UniVRM10.RuntimeVrmConverter();
-   var model = exporter.ToModelFrom10(target);
-   return model;
-}
+        VrmLib.Model ToModel(UnityEngine.GameObject target)
+        {
+            var exporter = new UniVRM10.RuntimeVrmConverter();
+            var model = exporter.ToModelFrom10(target);
+            return model;
+        }
 ```
 
 # Model to VRM
 
 ```cs
-VrmLib.Model model;
-// 右手系に変換
-model.ConvertCoordinate(VrmLib.Coordinates.Gltf);
-var bytes = model.ToGlb();
+        byte[] ToVrm10(VrmLib.Model model)
+        {
+            // 右手系に変換
+            VrmLib.ModelExtensionsForCoordinates.ConvertCoordinate(model, VrmLib.Coordinates.Gltf);
+            var bytes = Vrm10.ModelExtensions.ToGlb(model);
+            return bytes;
+        }
 ```
