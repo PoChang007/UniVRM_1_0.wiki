@@ -1,3 +1,7 @@
+https://github.com/vrm-c/UniVRM_1_0/blob/master/Assets/UniVRM-1.0/PlayModeTests/ApiSampleTests.cs
+
+にあります。
+
 ```cs
 using System;
 using System.IO;
@@ -17,8 +21,8 @@ using UnityEngine;
                 return null;
             }
 
-            var storage = new Vrm10.Vrm10Storage(glb.Json.Bytes, glb.Binary.Bytes);
-            var model = VrmLib.ModelLoader.Load(storage, path);
+            // both VRM-0.X and VRM-1.0
+            var model = UniVRM10.VrmLoader.CreateVrmModel(path); 
             return model;
         }
 ```
@@ -36,21 +40,33 @@ return Task.Run(()=>{
 This requires a ScriptThread.
 
 ```cs
-        GameObject BuildGameObject(VrmLib.Model model)
+        ModelAsset BuildGameObject(VrmLib.Model model, bool showMesh)
         {
-            // convert Coordinate from Gltf to Unity
-            VrmLib.ModelExtensionsForCoordinates.ConvertCoordinate(model, VrmLib.Coordinates.Unity);
-
             var importer = new UniVRM10.RuntimeUnityBuilder();
-
-            // GLTF: create unity assets(texture, material, mesh, GameObject etc...)
-            var assets = importer.ToUnityAsset(model);
-
-            // VRM: build vrm component(blendshape, lookat, springbone etc...)
+            var assets = importer.ToUnityAsset(model, showMesh);
             UniVRM10.ComponentBuilder.Build10(model, importer, assets);
-
-            return assets.Root;
+            return assets;
         }
+```
+
+## ロード後にレンダラーを設定する
+
+ModelAsset に各種アセットが格納されています。
+
+```cs
+            var asset = BuildGameObject(srcModel, false);
+
+            // renderer setting
+            foreach (var render in asset.Renderers)
+            {
+                // show when RuntimeUnityBuilder.ToUnity(showMesh = false)
+                render.enabled = true;
+                // avoid culling
+                if (render is SkinnedMeshRenderer skinned)
+                {
+                    skinned.updateWhenOffscreen = true;
+                }
+            }
 ```
 
 ## フレームレートが落ちないようにする(TODO)
