@@ -3,6 +3,12 @@
 
 Here are draft notes for UniVRM1.0:
 * [[API(en)]]
+* [[API-update-from-UniVRM-0.XX(en)]]
+* [[HowToExport(en)]]
+* [[Load-VRM-0.X-model(en)]]
+* [[UnityAssets(en)]]
+* [[Use-Vrm(en)]]
+* [[Use-with-UniVRM-0.XX(en)]]
 
 ## Structure
 
